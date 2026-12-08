@@ -37,6 +37,7 @@ class HodgkinHuxleySimulator {
     this.stimStart = 0.0;   // Start time (ms)
     this.stimDuration = 1.0; // Duration (ms)
     this.stimAmplitude = 0.0; // Amplitude (µA/cm²)
+    this.stimuli = [{ amplitude: 0.0, start: 0.0, duration: 1.0 }];
 
     // Simulation parameters
     this.dt = 0.01; // Time step (ms)
@@ -85,6 +86,18 @@ class HodgkinHuxleySimulator {
     this.stimAmplitude = amplitude;
     this.stimStart = start;
     this.stimDuration = duration;
+    this.setStimuli([{ amplitude, start, duration }]);
+  }
+
+  /**
+   * Set a list of stimulation pulses
+   */
+  setStimuli(stimuli) {
+    this.stimuli = stimuli.map(({ amplitude, start, duration }) => ({
+      amplitude,
+      start,
+      duration
+    }));
   }
 
   /**
@@ -180,11 +193,11 @@ class HodgkinHuxleySimulator {
    */
   step() {
     // Update stimulus current
-    if (this.time >= this.stimStart && this.time < this.stimStart + this.stimDuration) {
-      this.stimCurrent = this.stimAmplitude;
-    } else {
-      this.stimCurrent = 0;
-    }
+    this.stimCurrent = this.stimuli.reduce((current, stimulus) => (
+      this.time >= stimulus.start && this.time < stimulus.start + stimulus.duration
+        ? current + stimulus.amplitude
+        : current
+    ), 0);
 
     // Get gating variable info
     const gatingInfo = this.getGatingInfo(this.Vm);

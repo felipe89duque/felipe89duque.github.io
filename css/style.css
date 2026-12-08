@@ -268,6 +268,7 @@ body {
     height: 100vh;
     max-height: 100vh;
     overflow: hidden;
+    min-height: 0;
     position: relative;
     z-index: 10;
 }
@@ -327,7 +328,7 @@ body {
 .parameter-panel .parameter-bar {
     overflow-y: auto;
     overflow-x: visible;
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-height: 0;
     padding: 0 !important;
     display: flex;
@@ -335,14 +336,16 @@ body {
     gap: 0 !important;
     margin: 0 !important;
     overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(31, 119, 180, 0.55) rgba(31, 119, 180, 0.08);
 }
 
 .chart-and-content {
     display: flex;
     flex-direction: column;
     padding: 26px;
-    overflow-y: auto;
-    height: 100vh;
+    overflow: visible;
 }
 
 .chart-container.expanded ~ .button-group,
@@ -941,6 +944,43 @@ button {
 .parameter-block:focus-within {
     border-color: rgba(31, 119, 180, 0.2);
     box-shadow: 0 6px 18px rgba(31, 119, 180, 0.06);
+}
+
+.stimulus-control {
+    border: 1px solid rgba(31, 119, 180, 0.15);
+    border-radius: 10px;
+    margin-bottom: 8px;
+    padding: 8px;
+    background: rgba(31, 119, 180, 0.03);
+}
+
+.stimulus-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+    color: var(--primary-color);
+    font-size: 0.82rem;
+}
+
+.remove-stimulus {
+    border: 0;
+    background: transparent;
+    color: var(--text-dark);
+    cursor: pointer;
+    font: inherit;
+    text-decoration: underline;
+}
+
+.remove-stimulus:hover,
+.remove-stimulus:focus-visible {
+    color: var(--primary-color);
+}
+
+.add-stimulus {
+    width: 100%;
+    margin-bottom: 8px;
+    padding: 0.45rem 0.7rem;
 }
 
 .parameter-summary {
@@ -2039,13 +2079,15 @@ summary:focus-visible {
         height: auto;
         min-height: 0;
         max-height: none;
-        overflow: visible;
+        overflow: hidden;
         border-right: 0;
         border-bottom: 1px solid rgba(31, 119, 180, 0.12);
     }
 
     .parameter-panel .parameter-bar {
-        overflow: visible;
+        overflow-y: auto;
+        flex: 1 1 auto;
+        min-height: 0;
     }
 
     .chart-and-content {

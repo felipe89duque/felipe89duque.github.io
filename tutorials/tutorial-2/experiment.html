@@ -172,33 +172,8 @@
                 <div class="parameter-group">
                     <button class="group-toggle" type="button">Stimulation</button>
                     <div class="group-content">
-                        <div class="parameter-block">
-                            <div class="parameter-summary">
-                                <label for="stimAmplitude">Amplitude <span id="stimAmplitude-value">10</span> µA/cm²</label>
-                            </div>
-                            <div class="parameter-details">
-                                <input type="range" id="stimAmplitude" class="slider" min="0" max="100" step="5" value="10">
-                                <input type="number" id="stimAmplitude-input" class="numeric-input" min="0" max="100" step="5" value="10">
-                            </div>
-                        </div>
-                        <div class="parameter-block">
-                            <div class="parameter-summary">
-                                <label for="stimStart">Start <span id="stimStart-value">5</span> ms</label>
-                            </div>
-                            <div class="parameter-details">
-                                <input type="range" id="stimStart" class="slider" min="0" max="50" step="0.5" value="5">
-                                <input type="number" id="stimStart-input" class="numeric-input" min="0" max="50" step="0.5" value="5">
-                            </div>
-                        </div>
-                        <div class="parameter-block">
-                            <div class="parameter-summary">
-                                <label for="stimDuration">Duration <span id="stimDuration-value">1</span> ms</label>
-                            </div>
-                            <div class="parameter-details">
-                                <input type="range" id="stimDuration" class="slider" min="0.1" max="10" step="0.1" value="1">
-                                <input type="number" id="stimDuration-input" class="numeric-input" min="0.1" max="10" step="0.1" value="1">
-                            </div>
-                        </div>
+                        <div id="stimulus-list" aria-live="polite"></div>
+                        <button id="add-stimulus-btn" class="btn btn-outline add-stimulus" type="button">Add stimulus</button>
                         <div class="parameter-block">
                             <div class="parameter-summary">
                                 <label for="totalTime">Total time <span id="totalTime-value">20</span> ms</label>
@@ -209,6 +184,41 @@
                             </div>
                         </div>
                     </div>
+                    <template id="stimulus-template">
+                        <div class="stimulus-control">
+                            <div class="stimulus-header">
+                                <strong data-stimulus-title></strong>
+                                <button class="remove-stimulus" type="button">Remove</button>
+                            </div>
+                            <div class="parameter-block">
+                                <div class="parameter-summary">
+                                    <label data-stimulus-label="amplitude">Amplitude <span data-stimulus-value="amplitude">10</span> µA/cm²</label>
+                                </div>
+                                <div class="parameter-details">
+                                    <input type="range" class="slider" min="0" max="100" step="5" value="10" data-stimulus-field="amplitude" data-stimulus-role="slider">
+                                    <input type="number" class="numeric-input" min="0" max="100" step="5" value="10" data-stimulus-field="amplitude" data-stimulus-role="number">
+                                </div>
+                            </div>
+                            <div class="parameter-block">
+                                <div class="parameter-summary">
+                                    <label data-stimulus-label="start">Start <span data-stimulus-value="start">5</span> ms</label>
+                                </div>
+                                <div class="parameter-details">
+                                    <input type="range" class="slider" min="0" max="50" step="0.5" value="5" data-stimulus-field="start" data-stimulus-role="slider">
+                                    <input type="number" class="numeric-input" min="0" max="50" step="0.5" value="5" data-stimulus-field="start" data-stimulus-role="number">
+                                </div>
+                            </div>
+                            <div class="parameter-block">
+                                <div class="parameter-summary">
+                                    <label data-stimulus-label="duration">Duration <span data-stimulus-value="duration">1</span> ms</label>
+                                </div>
+                                <div class="parameter-details">
+                                    <input type="range" class="slider" min="0.1" max="10" step="0.1" value="1" data-stimulus-field="duration" data-stimulus-role="slider">
+                                    <input type="number" class="numeric-input" min="0.1" max="10" step="0.1" value="1" data-stimulus-field="duration" data-stimulus-role="number">
+                                </div>
+                            </div>
+                        </div>
+                    </template>
                 </div>
             </div>
             </div>
@@ -217,9 +227,9 @@
             <div class="chart-and-content">
             <div class="simulator-content">
                 <div class="content-header">
-                    <p class="intro-text">
-                        Adjust channel conductances or ion concentrations to observe how they affect the action potential waveform and refractory period.
-                    </p>
+                    <!-- <p class="intro-text">
+                        Add stimuli with different timings and strengths, then adjust channel conductances or ion concentrations to observe action potentials and the refractory period.
+                    </p> -->
                 </div>
 
                 <div class="simulation-toolbar" role="group" aria-label="Simulation controls">
@@ -256,6 +266,7 @@
         </section>
         <div class="button-group tutorial-footer-actions">
             <a href="../../index.html" class="btn btn-outline">← Home</a>
+            <a href="../tutorial-1/experiment.html" class="btn btn-outline">← Tutorial 1 — resting membrane potential</a>
             <a href="../tutorial-3/experiment.html" class="btn btn-primary">Next: Tutorial 3 — passive spread along an axon →</a>
         </div>
     </main>
@@ -277,6 +288,105 @@
             visualization,
             resizeCharts: () => visualization.resizeCharts()
         });
+
+        const stimulusList = document.getElementById('stimulus-list');
+        const stimulusTemplate = document.getElementById('stimulus-template');
+        let nextStimulusId = 1;
+
+        function collectStimuli() {
+            return Array.from(stimulusList.querySelectorAll('.stimulus-control'), control => ({
+                amplitude: parseFloat(control.querySelector('[data-stimulus-field="amplitude"][data-stimulus-role="number"]').value),
+                start: parseFloat(control.querySelector('[data-stimulus-field="start"][data-stimulus-role="number"]').value),
+                duration: parseFloat(control.querySelector('[data-stimulus-field="duration"][data-stimulus-role="number"]').value)
+            }));
+        }
+
+        function updateStimuli() {
+            simulator.setStimuli(collectStimuli());
+        }
+
+        function addStimulus(values = { amplitude: 10, start: 5, duration: 1 }) {
+            const control = stimulusTemplate.content.firstElementChild.cloneNode(true);
+            const stimulusId = nextStimulusId++;
+            control.dataset.stimulusId = stimulusId;
+
+            control.querySelector('[data-stimulus-title]').textContent = `Stimulus ${stimulusList.children.length + 1}`;
+            control.querySelectorAll('[data-stimulus-field]').forEach(input => {
+                const field = input.dataset.stimulusField;
+                input.id = `stimulus-${stimulusId}-${field}-${input.dataset.stimulusRole}`;
+                input.value = values[field];
+            });
+            control.querySelectorAll('[data-stimulus-label]').forEach(label => {
+                const field = label.dataset.stimulusLabel;
+                label.htmlFor = `stimulus-${stimulusId}-${field}-slider`;
+            });
+            control.querySelector('.remove-stimulus').setAttribute(
+                'aria-label',
+                `Remove stimulus ${stimulusList.children.length + 1}`
+            );
+            control.querySelectorAll('[data-stimulus-value]').forEach(display => {
+                display.textContent = values[display.dataset.stimulusValue];
+            });
+
+            stimulusList.appendChild(control);
+            updateStimuli();
+            refreshStimulationGroup();
+            return control;
+        }
+
+        function refreshStimulationGroup() {
+            const group = stimulusList.closest('.parameter-group');
+            if (group && group.__syncState) group.__syncState();
+        }
+
+        function updateStimulusTitles() {
+            stimulusList.querySelectorAll('.stimulus-control').forEach((control, index) => {
+                control.querySelector('[data-stimulus-title]').textContent = `Stimulus ${index + 1}`;
+                control.querySelector('.remove-stimulus').setAttribute('aria-label', `Remove stimulus ${index + 1}`);
+            });
+        }
+
+        document.getElementById('add-stimulus-btn').addEventListener('click', () => {
+            const lastStart = stimulusList.lastElementChild
+                ? parseFloat(stimulusList.lastElementChild.querySelector('[data-stimulus-field="start"][data-stimulus-role="number"]').value)
+                : 0;
+            addStimulus({ amplitude: 10, start: Math.min(lastStart + 5, 50), duration: 1 });
+        });
+
+        stimulusList.addEventListener('input', event => {
+            const input = event.target;
+            const control = input.closest('.stimulus-control');
+            if (!control || !input.matches('[data-stimulus-field]')) return;
+
+            const field = input.dataset.stimulusField;
+            const slider = control.querySelector(`[data-stimulus-field="${field}"][data-stimulus-role="slider"]`);
+            const number = control.querySelector(`[data-stimulus-field="${field}"][data-stimulus-role="number"]`);
+            if (!input.value) return;
+
+            if (input.dataset.stimulusRole === 'number') {
+                slider.value = input.value;
+                number.value = slider.value;
+            } else {
+                number.value = input.value;
+            }
+
+            const value = parseFloat(slider.value);
+            if (!Number.isFinite(value)) return;
+            control.querySelector(`[data-stimulus-value="${field}"]`).textContent = slider.value;
+            updateStimuli();
+        });
+
+        stimulusList.addEventListener('click', event => {
+            const removeButton = event.target.closest('.remove-stimulus');
+            if (!removeButton) return;
+
+            removeButton.closest('.stimulus-control').remove();
+            updateStimulusTitles();
+            updateStimuli();
+            refreshStimulationGroup();
+        });
+
+        addStimulus();
 
         // Parameter input handlers
         function setupParameterListeners() {
@@ -409,31 +519,6 @@
                 }
             });
 
-            // Stimulation parameters
-            ['stimAmplitude', 'stimStart', 'stimDuration'].forEach(paramName => {
-                const el = document.getElementById(paramName);
-                const input = document.getElementById(paramName + '-input');
-                if (el && input) {
-                    const updateFunc = () => {
-                        simulator.setStimulation(
-                            parseFloat(document.getElementById('stimAmplitude').value),
-                            parseFloat(document.getElementById('stimStart').value),
-                            parseFloat(document.getElementById('stimDuration').value)
-                        );
-                    };
-                    el.addEventListener('input', (e) => {
-                        input.value = e.target.value;
-                        document.getElementById(paramName + '-value').textContent = e.target.value;
-                        updateFunc();
-                    });
-                    input.addEventListener('input', (e) => {
-                        el.value = e.target.value;
-                        document.getElementById(paramName + '-value').textContent = e.target.value;
-                        updateFunc();
-                    });
-                }
-            });
-
             // Total time
             const totalTimeEl = document.getElementById('totalTime');
             const totalTimeInput = document.getElementById('totalTime-input');
@@ -476,9 +561,6 @@
                     gNa: 120,
                     gK: 36,
                     gL: 0.3,
-                    stimAmplitude: 10,
-                    stimStart: 5,
-                    stimDuration: 1,
                     totalTime: 20
                 };
                 
@@ -496,7 +578,9 @@
                 // Update simulator with default parameters
                 simulator.setConcentrations(5, 140, 145, 12);
                 simulator.setConductances(120, 36, 0.3);
-                simulator.setStimulation(10, 5, 1);
+                stimulusList.replaceChildren();
+                nextStimulusId = 1;
+                addStimulus();
                 simulator.setTotalTime(20);
             });
         }
@@ -521,7 +605,8 @@
                 const setExpanded = (isExpanded) => {
                     group.classList.toggle('is-open', isExpanded);
                     toggle.setAttribute('aria-expanded', String(isExpanded));
-                    content.style.maxHeight = isExpanded ? '600px' : '0';
+                    content.style.maxHeight = isExpanded ? `${content.scrollHeight + 4}px` : '0';
+                    group.style.maxHeight = isExpanded ? `${toggle.offsetHeight + content.scrollHeight + 4}px` : '2.5rem';
                     content.style.opacity = isExpanded ? '1' : '0';
                     content.style.pointerEvents = isExpanded ? 'auto' : 'none';
                 };
@@ -529,6 +614,7 @@
                 const syncState = () => {
                     setExpanded(group.__pinnedOpen || group.__hoverOpen || toggle.matches(':focus'));
                 };
+                group.__syncState = syncState;
 
                 toggle.addEventListener('click', (event) => {
                     event.stopPropagation();
