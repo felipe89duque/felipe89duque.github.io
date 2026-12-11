@@ -1,3 +1,33 @@
+window.applyStaticYAxisRange = (chart, axisId, staticMin, staticMax, values) => {
+  if (!chart || !chart.options?.scales) return;
+  const finiteValues = (Array.isArray(values) ? values : [])
+    .map((value) => (typeof value === 'object' && value ? value.y : value))
+    .map(Number)
+    .filter(Number.isFinite);
+
+  let min = staticMin;
+  let max = staticMax;
+  if (finiteValues.length > 0) {
+    const dataMin = Math.min(...finiteValues);
+    const dataMax = Math.max(...finiteValues);
+    const anyPointWithinStaticRange = finiteValues.some(
+      (value) => value >= staticMin && value <= staticMax
+    );
+    if (!anyPointWithinStaticRange) {
+      min = Math.min(staticMin, dataMin);
+      max = Math.max(staticMax, dataMax);
+      const span = Math.max(max - min, 1);
+      const margin = span * 0.08;
+      min -= margin;
+      max += margin;
+    }
+  }
+
+  const axis = chart.options.scales[axisId] || (chart.options.scales[axisId] = {});
+  axis.min = min;
+  axis.max = max;
+};
+
 const accessibleChartTables = {
   id: 'accessibleChartTables',
   afterUpdate(chart) {

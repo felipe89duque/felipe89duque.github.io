@@ -117,7 +117,8 @@ class Simulator {
   updatePermeability(ionType, value) {
     const key = 'P' + ionType;
     if (this.permeability.hasOwnProperty(key)) {
-      this.permeability[key] = Math.max(0, Math.min(1, value));
+      const numeric = Number(value);
+      this.permeability[key] = Number.isFinite(numeric) ? Math.max(0, Math.min(1, numeric)) : 0;
       this.update();
     }
   }

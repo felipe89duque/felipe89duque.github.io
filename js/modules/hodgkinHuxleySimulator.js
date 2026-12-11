@@ -64,19 +64,19 @@ class HodgkinHuxleySimulator {
    * Set ion concentrations
    */
   setConcentrations(kOut, kIn, naOut, naIn) {
-    this.concentrations.kOut = kOut;
-    this.concentrations.kIn = kIn;
-    this.concentrations.naOut = naOut;
-    this.concentrations.naIn = naIn;
+    this.concentrations.kOut = Math.max(0, kOut);
+    this.concentrations.kIn = Math.max(0, kIn);
+    this.concentrations.naOut = Math.max(0, naOut);
+    this.concentrations.naIn = Math.max(0, naIn);
   }
 
   /**
    * Set maximum conductances
    */
   setConductances(gNa_max, gK_max, gL) {
-    this.gNa_max = gNa_max;
-    this.gK_max = gK_max;
-    this.gL = gL;
+    this.gNa_max = Math.max(0, gNa_max);
+    this.gK_max = Math.max(0, gK_max);
+    this.gL = Math.max(0, gL);
   }
 
   /**
@@ -94,9 +94,9 @@ class HodgkinHuxleySimulator {
    */
   setStimuli(stimuli) {
     this.stimuli = stimuli.map(({ amplitude, start, duration }) => ({
-      amplitude,
-      start,
-      duration
+      amplitude: Math.max(0, Number.isFinite(amplitude) ? amplitude : 0),
+      start: Math.max(0, Number.isFinite(start) ? start : 0),
+      duration: Math.max(0, Number.isFinite(duration) ? duration : 0)
     }));
   }
 
@@ -104,7 +104,8 @@ class HodgkinHuxleySimulator {
    * Set total simulation time
    */
   setTotalTime(time) {
-    this.totalTime = time;
+    const numeric = Number(time);
+    this.totalTime = Number.isFinite(numeric) ? Math.max(0.01, numeric) : 0.01;
   }
 
   /**

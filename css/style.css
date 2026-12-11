@@ -797,9 +797,9 @@ button {
     width: 100%;
     margin: 0 !important;
     display: block;
-    max-height: 2.5rem;
-    overflow: hidden;
-    transition: max-height 0.25s ease;
+    max-height: none;
+    overflow: visible;
+    transition: none;
 }
 
 .group-toggle {
@@ -831,11 +831,13 @@ button {
 
 .group-content {
     display: none;
+    --parameter-columns: 1;
+    grid-template-columns: repeat(var(--parameter-columns), minmax(0, 1fr));
     gap: var(--space-1);
     background: white;
     border: 1px solid rgba(31, 119, 180, 0.15);
     border-radius: 10px;
-    padding: 0 var(--space-2);
+    padding: var(--space-2) !important;
     box-shadow: 0 8px 18px rgba(16, 24, 40, 0.08);
     z-index: 2000;
     width: calc(100% - var(--space-4));
@@ -843,15 +845,13 @@ button {
     max-height: 0;
     opacity: 0;
     overflow: hidden;
-    transition: max-height 0.3s ease, opacity 0.3s ease, margin-top 0.2s ease, padding 0.2s ease;
+    transition: none;
     pointer-events: none;
 }
 
-.parameter-group.is-open .group-content,
-.parameter-group:hover .group-content,
-.parameter-group:focus-within .group-content {
+.parameter-group.is-open .group-content {
     display: grid;
-    max-height: 600px;
+    max-height: none;
     opacity: 1;
     pointer-events: auto;
     overflow: visible;
@@ -859,10 +859,8 @@ button {
     padding: var(--space-2) !important;
 }
 
-.parameter-group.is-open,
-.parameter-group:hover,
-.parameter-group:focus-within {
-    max-height: 600px;
+.parameter-group.is-open {
+    max-height: none;
 }
 
 .simulator-grid {
@@ -1010,13 +1008,12 @@ button {
 }
 
 .slider {
-    width: 100%;
-    accent-color: var(--primary-color);
+    display: none;
 }
 
 .numeric-input {
     width: 100%;
-    margin-top: 5px;
+    margin-top: 0;
     border: 1px solid var(--border-color);
     border-radius: 10px;
     padding: 5px 7px;
@@ -2054,10 +2051,6 @@ button {
     min-height: 44px;
 }
 
-.parameter-group {
-    max-height: 2.75rem;
-}
-
 .group-toggle:focus-visible,
 button:focus-visible,
 a:focus-visible,
@@ -2462,6 +2455,10 @@ summary:focus-visible {
 }
 
 @media (max-width: 800px) {
+    .group-content {
+        grid-template-columns: minmax(0, 1fr) !important;
+    }
+
     .simulator-section {
         display: flex;
         flex-direction: column;
@@ -2469,7 +2466,8 @@ summary:focus-visible {
     }
 
     .simulator-section > .parameter-panel {
-        display: none;
+        display: flex;
+        order: 0;
         width: 100%;
         height: auto;
         max-height: min(60vh, 38rem);

@@ -190,6 +190,10 @@ class PassiveAxonVisualization {
       history.electrodeVoltages.forEach((voltages, index) => {
         this.setCurrentRunData(this.timeChart, index, history.timestamps.map((time, point) => ({ x: time, y: voltages[point] })));
       });
+      const timeValues = this.timeChart.data.datasets.flatMap((dataset) =>
+        dataset.data.map((point) => point.y)
+      );
+      window.applyStaticYAxisRange?.(this.timeChart, 'y', -100, 0, timeValues);
       this.timeChart.update('none');
     }
     if (this.spaceChart) {
@@ -202,6 +206,10 @@ class PassiveAxonVisualization {
         currentDataset.label = `${currentDataset.baseLabel} at ${history.timestamps[history.timestamps.length - 1].toFixed(1)} ms`;
         currentDataset.showInLegend = true;
       }
+      const spaceValues = this.spaceChart.data.datasets.flatMap((dataset) =>
+        dataset.data.map((point) => point.y)
+      );
+      window.applyStaticYAxisRange?.(this.spaceChart, 'y', -100, 50, spaceValues);
       this.spaceChart.update('none');
     }
     this.setSpaceTimeVoltageRange(history);

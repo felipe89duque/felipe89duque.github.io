@@ -310,6 +310,7 @@ class HodgkinHuxleyVisualization {
     if (this.vmChart) {
       this.vmChart.data.labels = history.timestamps;
       this.setCurrentRunData(this.vmChart, [history.Vm, history.stimCurrent]);
+      window.applyStaticYAxisRange?.(this.vmChart, 'y-voltage', -100, 60, history.Vm);
       this.vmChart.update('none'); // 'none' avoids animation for performance
     }
 

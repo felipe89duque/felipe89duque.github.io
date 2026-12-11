@@ -3,10 +3,10 @@ class ParameterSweep {
     this.calculator = calculator;
     this.charts = new Map();
     this.sweeps = [
-      { id: 'kOut', inputTableId: 'sweep-k-out-values', key: 'KOut', label: 'Extracellular potassium (mM)', valueLabel: 'potassium', unit: 'in millimolar', min: 0.5, max: 20, color: '#1f77b4' },
-      { id: 'naOut', inputTableId: 'sweep-na-out-values', key: 'NaOut', label: 'Extracellular sodium (mM)', valueLabel: 'sodium', unit: 'in millimolar', min: 80, max: 200, color: '#ff7f0e' },
-      { id: 'pK', inputTableId: 'sweep-pk-values', key: 'PK', label: 'Potassium permeability', valueLabel: 'potassium permeability', unit: '', min: 0, max: 1, color: '#2ca02c' },
-      { id: 'pNa', inputTableId: 'sweep-pna-values', key: 'PNa', label: 'Sodium permeability', valueLabel: 'sodium permeability', unit: '', min: 0, max: 1, color: '#d62728' }
+      { id: 'kOut', inputTableId: 'sweep-k-out-values', key: 'KOut', label: 'Extracellular potassium (mM)', valueLabel: 'potassium', unit: 'in millimolar', color: '#1f77b4' },
+      { id: 'naOut', inputTableId: 'sweep-na-out-values', key: 'NaOut', label: 'Extracellular sodium (mM)', valueLabel: 'sodium', unit: 'in millimolar', color: '#ff7f0e' },
+      { id: 'pK', inputTableId: 'sweep-pk-values', key: 'PK', label: 'Potassium permeability', valueLabel: 'potassium permeability', unit: '', color: '#2ca02c' },
+      { id: 'pNa', inputTableId: 'sweep-pna-values', key: 'PNa', label: 'Sodium permeability', valueLabel: 'sodium permeability', unit: '', color: '#d62728' }
     ].filter((sweep) => document.getElementById(sweep.inputTableId));
 
     this.sweeps.forEach((sweep) => {
@@ -42,6 +42,8 @@ class ParameterSweep {
               title: { display: true, text: sweep.label }
             },
             y: {
+              min: -90,
+              max: 1,
               title: { display: true, text: 'Membrane potential (mV)' }
             }
           }
@@ -96,10 +98,17 @@ class ParameterSweep {
     input.className = 'sweep-value';
     input.type = 'number';
     input.step = 'any';
-    input.min = String(sweep.min);
-    input.max = String(sweep.max);
     input.value = String(value);
     input.setAttribute('aria-label', `${sweep.valueLabel} trial ${trial} ${sweep.unit}`.trim());
+    input.addEventListener('input', () => {
+      if (input.value.trim() === '') return;
+      const numeric = Number(input.value);
+      if (!Number.isFinite(numeric)) return;
+      const guarded = sweep.key.startsWith('P')
+        ? Math.max(0, Math.min(1, numeric))
+        : Math.max(0, numeric);
+      if (guarded !== numeric) input.value = String(guarded);
+    });
     valueCell.append(input);
 
     const actionCell = document.createElement('td');
@@ -134,10 +143,10 @@ class ParameterSweep {
       throw new Error('Enter no more than 50 values.');
     }
 
-    const invalidIndex = inputs.findIndex((input) => !input.checkValidity());
+    const invalidIndex = inputs.findIndex((input) => !Number.isFinite(Number(input.value)));
     if (invalidIndex !== -1) {
       const trial = inputs[invalidIndex].closest('tr').querySelector('th').textContent;
-      throw new Error(`Enter a valid value between ${sweep.min} and ${sweep.max} for trial ${trial}.`);
+      throw new Error(`Enter a valid numeric value for trial ${trial}.`);
     }
     return inputs.map((input) => Number(input.value));
   }
@@ -195,6 +204,7 @@ class ParameterSweep {
       const points = this.calculatePoints(values, sweep, state);
       this.removeEmptyRows(inputTable, sweep);
       chart.data.datasets[0].data = points;
+      window.applyStaticYAxisRange?.(chart, 'y', -90, 1, points);
       chart.update();
       status.textContent = `${points.length} data points plotted.`;
     });

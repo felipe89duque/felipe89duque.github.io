@@ -69,10 +69,10 @@ class SimulatorController {
       if (input.value.trim() === '') return;
       const newValue = Number(input.value);
       if (!Number.isFinite(newValue)) return;
-      const clampedValue = Math.min(Number(slider.max), Math.max(Number(slider.min), newValue));
-      slider.value = clampedValue;
-      input.value = clampedValue;
-      valueDisplay.textContent = clampedValue.toFixed(ionKey.includes('In') || ionKey.includes('Out') ? 1 : 0);
+      if (slider) slider.value = newValue;
+      valueDisplay.textContent = newValue.toFixed(
+        ionKey.includes('In') || ionKey.includes('Out') ? 1 : 0
+      );
     };
 
     slider.addEventListener('input', updateFromSlider);
@@ -97,10 +97,8 @@ class SimulatorController {
       if (input.value.trim() === '') return;
       const newValue = Number(input.value);
       if (!Number.isFinite(newValue)) return;
-      const clampedValue = Math.min(Number(slider.max), Math.max(Number(slider.min), newValue));
-      slider.value = clampedValue;
-      input.value = clampedValue;
-      valueDisplay.textContent = clampedValue.toFixed(2);
+      if (slider) slider.value = newValue;
+      valueDisplay.textContent = newValue.toFixed(2);
     };
 
     slider.addEventListener('input', updateFromSlider);
@@ -142,8 +140,11 @@ class SimulatorController {
       input.value.trim() === '' || !input.checkValidity()
     );
     if (invalidInput) {
-      document.getElementById('simulation-status').textContent =
-        `Enter a valid value between ${invalidInput.min} and ${invalidInput.max} for ${invalidInput.getAttribute('aria-label')}.`;
+      const status = document.getElementById('simulation-status');
+      if (status) {
+        status.textContent =
+          `Enter a valid numeric value for ${invalidInput.getAttribute('aria-label')}.`;
+      }
       invalidInput.focus();
       return;
     }
@@ -157,18 +158,27 @@ class SimulatorController {
       ClIn: Number(document.getElementById('clIn-input').value)
     };
     const permeability = {
-      PK: Number(document.getElementById('pK-input').value),
-      PNa: Number(document.getElementById('pNa-input').value),
-      PCl: Number(document.getElementById('pCl-input').value)
+      PK: Math.max(0, Math.min(1, Number(document.getElementById('pK-input').value))),
+      PNa: Math.max(0, Math.min(1, Number(document.getElementById('pNa-input').value))),
+      PCl: Math.max(0, Math.min(1, Number(document.getElementById('pCl-input').value)))
     };
+    ['PK', 'PNa', 'PCl'].forEach((key) => {
+      const inputId = key === 'PK' ? 'pK-input' : key === 'PNa' ? 'pNa-input' : 'pCl-input';
+      const valueId = key === 'PK' ? 'pK-value' : key === 'PNa' ? 'pNa-value' : 'pCl-value';
+      document.getElementById(inputId).value = permeability[key];
+      document.getElementById(valueId).textContent = permeability[key].toFixed(2);
+    });
 
     this.simulator.ionConcentrations.setConcentrations(ions);
     this.simulator.permeability = permeability;
     this.simulator.update();
     const saved = this.saveStateForParameterExperiments();
     this.updateDisplay();
-    document.getElementById('simulation-status').textContent =
-      `Simulation complete. Membrane potential: ${this.simulator.state.Vm.toFixed(1)} mV.${saved ? ' Settings are ready for the parameter experiments page.' : ' Settings could not be saved for the parameter experiments page.'}`;
+    const status = document.getElementById('simulation-status');
+    if (status) {
+      status.textContent =
+        `Simulation complete. Membrane potential: ${this.simulator.state.Vm.toFixed(1)} mV.${saved ? ' Settings are ready for the parameter experiments page.' : ' Settings could not be saved for the parameter experiments page.'}`;
+    }
   }
 
   saveStateForParameterExperiments() {

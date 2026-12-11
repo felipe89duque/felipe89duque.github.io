@@ -54,18 +54,18 @@
                     <div class="parameter-group">
                         <button class="group-toggle" type="button">Passive membrane</button>
                         <div class="group-content">
-                            <div class="parameter-block"><div class="parameter-summary"><label for="membraneResistance">Membrane resistance <span id="membraneResistance-value">10000</span> &ohm;cm<sup>2</sup></label></div><div class="parameter-details"><input type="range" id="membraneResistance" class="slider" min="1000" max="20000" step="500" value="10000"><input type="number" id="membraneResistance-input" class="numeric-input" min="1000" max="20000" step="500" value="10000"></div></div>
-                            <div class="parameter-block"><div class="parameter-summary"><label for="diameter">Axon diameter <span id="diameter-value">20</span> &micro;m</label></div><div class="parameter-details"><input type="range" id="diameter" class="slider" min="5" max="80" step="1" value="20"><input type="number" id="diameter-input" class="numeric-input" min="5" max="80" step="1" value="20"></div></div>
-                            <div class="parameter-block"><div class="parameter-summary"><label for="capacitance">Membrane capacitance <span id="capacitance-value">1</span> &micro;F/cm<sup>2</sup></label></div><div class="parameter-details"><input type="range" id="capacitance" class="slider" min="0.25" max="6" step="0.25" value="1"><input type="number" id="capacitance-input" class="numeric-input" min="0.25" max="6" step="0.25" value="1"></div></div>
+                            <div class="parameter-block"><div class="parameter-summary"><label for="membraneResistance">Membrane resistance <span id="membraneResistance-value">10000</span> &ohm;cm<sup>2</sup></label></div><div class="parameter-details"><input type="range" id="membraneResistance" class="slider" min="1000" max="20000" step="500" value="10000"><input type="number" id="membraneResistance-input" class="numeric-input" value="10000"></div></div>
+                            <div class="parameter-block"><div class="parameter-summary"><label for="diameter">Axon diameter <span id="diameter-value">20</span> &micro;m</label></div><div class="parameter-details"><input type="range" id="diameter" class="slider" min="5" max="80" step="1" value="20"><input type="number" id="diameter-input" class="numeric-input" value="20"></div></div>
+                            <div class="parameter-block"><div class="parameter-summary"><label for="capacitance">Membrane capacitance <span id="capacitance-value">1</span> &micro;F/cm<sup>2</sup></label></div><div class="parameter-details"><input type="range" id="capacitance" class="slider" min="0.25" max="6" step="0.25" value="1"><input type="number" id="capacitance-input" class="numeric-input" value="1"></div></div>
                         </div>
                     </div>
                     <div class="parameter-group">
                         <button class="group-toggle" type="button">Stimulus</button>
                         <div class="group-content">
-                            <div class="parameter-block"><div class="parameter-summary"><label for="stimulusAmplitude">Current amplitude <span id="stimulusAmplitude-value">10</span> &micro;A/cm<sup>2</sup></label></div><div class="parameter-details"><input type="range" id="stimulusAmplitude" class="slider" min="0" max="80" step="1" value="10"><input type="number" id="stimulusAmplitude-input" class="numeric-input" min="0" max="80" step="1" value="10"></div></div>
-                            <div class="parameter-block"><div class="parameter-summary"><label for="stimulusStart">Start <span id="stimulusStart-value">0</span> ms</label></div><div class="parameter-details"><input type="range" id="stimulusStart" class="slider" min="0" max="20" step="0.5" value="0"><input type="number" id="stimulusStart-input" class="numeric-input" min="0" max="20" step="0.5" value="0"></div></div>
-                            <div class="parameter-block"><div class="parameter-summary"><label for="stimulusDuration">Duration <span id="stimulusDuration-value">20</span> ms</label></div><div class="parameter-details"><input type="range" id="stimulusDuration" class="slider" min="0.5" max="40" step="0.5" value="20"><input type="number" id="stimulusDuration-input" class="numeric-input" min="0.5" max="40" step="0.5" value="20"></div></div>
-                            <div class="parameter-block"><div class="parameter-summary"><label for="totalTime">Total simulation time <span id="totalTime-value">20</span> ms</label></div><div class="parameter-details"><input type="range" id="totalTime" class="slider" min="1" max="100" step="1" value="20"><input type="number" id="totalTime-input" class="numeric-input" min="1" max="100" step="1" value="20"></div></div>
+                            <div class="parameter-block"><div class="parameter-summary"><label for="stimulusAmplitude">Current amplitude <span id="stimulusAmplitude-value">10</span> &micro;A/cm<sup>2</sup></label></div><div class="parameter-details"><input type="range" id="stimulusAmplitude" class="slider" min="0" max="80" step="1" value="10"><input type="number" id="stimulusAmplitude-input" class="numeric-input" value="10"></div></div>
+                            <div class="parameter-block"><div class="parameter-summary"><label for="stimulusStart">Start <span id="stimulusStart-value">0</span> ms</label></div><div class="parameter-details"><input type="range" id="stimulusStart" class="slider" min="0" max="20" step="0.5" value="0"><input type="number" id="stimulusStart-input" class="numeric-input" value="0"></div></div>
+                            <div class="parameter-block"><div class="parameter-summary"><label for="stimulusDuration">Duration <span id="stimulusDuration-value">20</span> ms</label></div><div class="parameter-details"><input type="range" id="stimulusDuration" class="slider" min="0.5" max="40" step="0.5" value="20"><input type="number" id="stimulusDuration-input" class="numeric-input" value="20"></div></div>
+                            <div class="parameter-block"><div class="parameter-summary"><label for="totalTime">Total simulation time <span id="totalTime-value">20</span> ms</label></div><div class="parameter-details"><input type="range" id="totalTime" class="slider" min="1" max="100" step="1" value="20"><input type="number" id="totalTime-input" class="numeric-input" value="20"></div></div>
                         </div>
                     </div>
                 </div>
@@ -169,7 +169,8 @@
                 syncParameter(name, event.target.value);
             });
             input.addEventListener('change', event => {
-                const value = Math.max(Number(input.min), Math.min(Number(input.max), Number(event.target.value)));
+                const value = Number(event.target.value);
+                if (!Number.isFinite(value)) return;
                 slider.value = value;
                 syncParameter(name, value);
             });
@@ -218,46 +219,13 @@
         document.querySelectorAll('.parameter-group').forEach(group => {
             const toggle = group.querySelector('.group-toggle');
             const content = group.querySelector('.group-content');
-            group.__hoverOpen = false;
-            group.__pinnedOpen = false;
-            const setExpanded = isExpanded => {
-                group.classList.toggle('is-open', isExpanded);
-                toggle.setAttribute('aria-expanded', String(isExpanded));
-                content.style.maxHeight = isExpanded ? '700px' : '0';
-                content.style.opacity = isExpanded ? '1' : '0';
-                content.style.pointerEvents = isExpanded ? 'auto' : 'none';
-            };
-            const syncState = () => {
-                setExpanded(group.__pinnedOpen || group.__hoverOpen || toggle.matches(':focus'));
-            };
-            toggle.addEventListener('click', event => {
-                event.stopPropagation();
-                group.__pinnedOpen = !group.__pinnedOpen;
-                syncState();
-            });
-            group.addEventListener('mouseenter', () => { group.__hoverOpen = true; syncState(); });
-            group.addEventListener('mouseleave', () => { group.__hoverOpen = false; if (!group.__pinnedOpen) syncState(); });
-            toggle.addEventListener('focus', () => { group.__hoverOpen = true; syncState(); });
-            toggle.addEventListener('blur', () => { group.__hoverOpen = false; if (!group.__pinnedOpen) syncState(); });
-            content.addEventListener('mouseenter', () => { group.__hoverOpen = true; syncState(); });
-            content.addEventListener('mouseleave', () => { group.__hoverOpen = false; if (!group.__pinnedOpen) syncState(); });
-        });
-
-        document.addEventListener('click', event => {
-            document.querySelectorAll('.parameter-group').forEach(group => {
-                const toggle = group.querySelector('.group-toggle');
-                const content = group.querySelector('.group-content');
-                if (!toggle || !content) return;
-                if (!group.contains(event.target)) {
-                    group.__hoverOpen = false;
-                    group.__pinnedOpen = false;
-                    group.classList.remove('is-open');
-                    toggle.setAttribute('aria-expanded', 'false');
-                    content.style.maxHeight = '0';
-                    content.style.opacity = '0';
-                    content.style.pointerEvents = 'none';
-                }
-            });
+            if (!toggle || !content) return;
+            group.classList.add('is-open');
+            toggle.setAttribute('aria-expanded', 'true');
+            content.style.maxHeight = 'none';
+            content.style.opacity = '1';
+            content.style.pointerEvents = 'auto';
+            content.style.overflow = 'visible';
         });
 
         setElectrodePosition(0);

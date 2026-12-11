@@ -19,7 +19,12 @@ class PassiveAxonSimulator {
   }
 
   setParameters(parameters) {
-    this.parameters = { ...this.parameters, ...parameters };
+    const guarded = { ...parameters };
+    ['membraneResistance', 'diameter', 'capacitance', 'stimulusDuration', 'totalTime'].forEach((name) => {
+      if (Number.isFinite(guarded[name])) guarded[name] = Math.max(0, guarded[name]);
+    });
+    if (Number.isFinite(guarded.stimulusAmplitude)) guarded.stimulusAmplitude = guarded.stimulusAmplitude;
+    this.parameters = { ...this.parameters, ...guarded };
   }
 
   getSpatialStep() {

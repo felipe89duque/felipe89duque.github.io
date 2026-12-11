@@ -41,6 +41,19 @@ class GHKCalculator {
    * @returns {number} Membrane potential in mV
    */
   ghk(PK, PNa, PCl, KOut, KIn, NaOut, NaIn, ClOut, ClIn) {
+    const stablePermeability = (value) => Number.isFinite(value) ? Math.max(0, Math.min(1, value)) : 0;
+    const stableConcentration = (value) => Number.isFinite(value) && value >= 0 ? (value || 0.1) : 0.1;
+
+    PK = stablePermeability(PK);
+    PNa = stablePermeability(PNa);
+    PCl = stablePermeability(PCl);
+    KOut = stableConcentration(KOut);
+    KIn = stableConcentration(KIn);
+    NaOut = stableConcentration(NaOut);
+    NaIn = stableConcentration(NaIn);
+    ClOut = stableConcentration(ClOut);
+    ClIn = stableConcentration(ClIn);
+
     // GHK equation: numerator uses intracellular for anions (Cl-), extracellular for cations
     const numerator = 
       PK * KOut + 

@@ -72,8 +72,14 @@ class Visualization {
 
   updateChart(state) {
     if (!this.chart) return;
-
     this.chart.data.datasets[0].data = [state.Vm, state.EK, state.ENa, state.ECl];
+    window.applyStaticYAxisRange?.(
+      this.chart,
+      'y',
+      -90,
+      80,
+      [state.Vm, state.EK, state.ENa, state.ECl]
+    );
     this.chart.update();
   }
 

@@ -44,13 +44,18 @@ class IonConcentrations {
    * @param {object} ions - Ion concentrations {KOut, KIn, NaOut, NaIn, ClOut, ClIn}
    */
   setConcentrations(ions) {
+    const stable = (value, fallback) => {
+      const numeric = Number(value);
+      return Number.isFinite(numeric) && numeric >= 0 ? numeric : fallback;
+    };
+
     this.current = {
-      KOut: ions.KOut || this.current.KOut,
-      KIn: ions.KIn || this.current.KIn,
-      NaOut: ions.NaOut || this.current.NaOut,
-      NaIn: ions.NaIn || this.current.NaIn,
-      ClOut: ions.ClOut || this.current.ClOut,
-      ClIn: ions.ClIn || this.current.ClIn
+      KOut: stable(ions.KOut, this.current.KOut),
+      KIn: stable(ions.KIn, this.current.KIn),
+      NaOut: stable(ions.NaOut, this.current.NaOut),
+      NaIn: stable(ions.NaIn, this.current.NaIn),
+      ClOut: stable(ions.ClOut, this.current.ClOut),
+      ClIn: stable(ions.ClIn, this.current.ClIn)
     };
   }
 
@@ -61,7 +66,8 @@ class IonConcentrations {
    */
   updateIon(ion, value) {
     if (this.current.hasOwnProperty(ion)) {
-      this.current[ion] = Math.max(0.1, value); // Prevent zero/negative values
+      const numeric = Number(value);
+      this.current[ion] = Number.isFinite(numeric) ? Math.max(0, numeric) : 0;
     }
   }
 
